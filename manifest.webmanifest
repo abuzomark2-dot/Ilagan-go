@@ -1,7 +1,7 @@
 {
   "name": "Ilagan Go",
   "short_name": "Ilagan Go",
-  "description": "Your City. One Tap Away. Pilot demo.",
+  "description": "Local Pabili and Padala delivery pilot",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -18,20 +18,16 @@
   ],
   "shortcuts": [
     {
-      "name": "Food Delivery",
-      "url": "/#food"
+      "name": "Customer booking",
+      "url": "/online.html"
     },
     {
-      "name": "Pabili",
-      "url": "/#pabili"
+      "name": "Delivery rider",
+      "url": "/rider.html"
     },
     {
-      "name": "Padala",
-      "url": "/#padala"
-    },
-    {
-      "name": "Hatid-Sundo (demo)",
-      "url": "/#hatid"
+      "name": "Owner dashboard",
+      "url": "/admin.html"
     }
   ]
 }
