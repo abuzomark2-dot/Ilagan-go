@@ -47,7 +47,7 @@ async function loadTracking(){
 }
 
 $('refresh').onclick=()=>locked(loadOrders);$('again').onclick=()=>{const o=orders[0];if(!o)return msg('No previous booking.');for(const id of ['service','pickup','dropoff','instructions'])$(id).value=o[id];resetPins();$('goods').value=o.subtotal_cents/100;estimate();msg('Previous sample details loaded. Select map pins and recalculate.');$('book').scrollIntoView({behavior:'smooth'})};
-setInterval(()=>{if(session&&profile&&!busy&&!document.hidden)locked(loadOrders)},15000);
+setInterval(()=>{if(session&&profile&&!busy&&!document.hidden)locked(async()=>{await loadOrders();if(trackingId&&$('bookingDetail').open)await updateTrackingMap()})},15000);
 
 let noticeLatest=0,noticeEpoch=0;
 function clearNotices(){noticeLatest=0;noticeEpoch++;$('noticeItems').replaceChildren();$('noticeCount').textContent='0';$('noticeState').textContent='Loading notifications…';}
@@ -98,6 +98,6 @@ async function appendProof(box,d){
 
 async function updateTrackingMap(){if(!trackingId||!trackingMap)return;const id=trackingId;const status=document.getElementById('detailMapStatus');try{const rows=await rest('ig_live_location?select=booking_id,latitude,longitude,accuracy_m,updated_at&booking_id=eq.'+encodeURIComponent(id));if(id!==trackingId||!trackingMap)return;const l=rows[0];if(!l||Date.now()-Date.parse(l.updated_at)>60000){if(trackingMarker){trackingMarker.remove();trackingMarker=null}if(status)status.textContent='Rider GPS unavailable or paused.';return}const coords=[l.latitude,l.longitude];if(!trackingMarker){trackingMarker=L.circleMarker(coords,{radius:9,color:'#fff',weight:3,fillColor:'#087c48',fillOpacity:1}).bindTooltip('Rider').addTo(trackingMap);trackingMap.setView(coords,16)}else trackingMarker.setLatLng(coords);if(status)status.textContent='Updated '+new Date(l.updated_at).toLocaleTimeString('en-PH')+' · ±'+Math.round(l.accuracy_m)+' m'}catch{if(status)status.textContent='Location temporarily unavailable.'}}
 async function appendTrackingMap(box,d){if(!['accepted','picked_up','on_the_way'].includes(d.status)||typeof L==='undefined')return;const area=document.createElement('div');area.id='detailMap';area.style.cssText='height:260px;border-radius:12px;margin:10px 0;z-index:0';const status=node('p','Checking rider GPS…');status.id='detailMapStatus';box.append(node('strong','Live rider map'),area,status);trackingId=d.id;trackingMap=L.map(area).setView(d.dropoff_pin||[17.148,121.889],14);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(trackingMap);if(d.dropoff_pin)L.circleMarker(d.dropoff_pin,{radius:7,color:'#d54c47'}).bindTooltip('Drop-off').addTo(trackingMap);await updateTrackingMap();setTimeout(()=>trackingMap?.invalidateSize(),100)}
-setInterval(()=>{if(session&&trackingId&&$('bookingDetail').open&&!document.hidden&&!busy)locked(updateTrackingMap)},15000);
+
 (async()=>{if(location.hash){history.replaceState(null,'',location.pathname+location.search);msg('If you confirmed your email, sign in below.')}try{session=JSON.parse(sessionStorage.getItem(S));if(session)await openAccount()}catch{clear();msg('Please sign in.')}estimate()})();
 </script></body></html>
